@@ -1,4 +1,4 @@
-import { useState, forwardRef, useImperativeHandle } from "react";
+import { useState, useImperativeHandle, useRef, forwardRef } from "react";
 import { usePrivy, useWallets } from "@privy-io/react-auth";
 import { StoryClient, WIP_TOKEN_ADDRESS } from "@story-protocol/core-sdk";
 import { createWalletClient, custom } from "viem";
@@ -60,6 +60,7 @@ const LicensingFormComponent = (
 ) => {
   const { authenticated } = usePrivy();
   const { wallets } = useWallets();
+
 
   // State
   const [title, setTitle] = useState("AI Generated Image");
@@ -134,6 +135,7 @@ const LicensingFormComponent = (
       return setRegisterError("No commercial license found on parent IP");
     if (!authenticated)
       return setRegisterError("Please connect your wallet to register");
+
 
     setIsRegistering(true);
     setRegisterError(null);
@@ -533,6 +535,7 @@ const LicensingFormComponent = (
         )}
       </div>
 
+
       {/* Parent Asset Info */}
       {isPaidRemix && parentAsset && (
         <div className="bg-slate-800/30 rounded-lg p-4 border border-slate-700/30">
@@ -648,6 +651,7 @@ const LicensingFormComponent = (
 
       {/* Status Messages */}
       <div className="space-y-2 pt-3 border-t border-slate-800/50">
+
         {/* Registration Status */}
         {currentStep !== "idle" && currentStep !== "success" && (
           <div className="rounded-lg px-3 py-2.5 bg-blue-500/10 border border-blue-500/30 text-sm text-blue-400 flex items-center gap-2">
@@ -726,9 +730,9 @@ const LicensingFormComponent = (
             className="w-full rounded-lg bg-[#FF4DA6]/20 px-4 py-2.5 text-sm font-semibold text-[#FF4DA6] hover:bg-[#FF4DA6]/30 disabled:opacity-50 disabled:cursor-not-allowed transition-colors border border-[#FF4DA6]/30"
             type="button"
             title={
-              isPaidRemix
-                ? `Register with ${parentRevSharePercentage.toFixed(2)}% revenue share from parent`
-                : "Select a parent asset to enable licensing"
+              !isPaidRemix
+                ? "Select a parent asset to enable licensing"
+                : `Register with ${parentRevSharePercentage.toFixed(2)}% revenue share from parent`
             }
           >
             {isRegistering

@@ -1,86 +1,65 @@
-import { defineConfig } from "vite";
+import { defineConfig, Plugin } from "vite";
+import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
-// Plugin to add .js extensions to relative imports in ESM output
-function addExtensionsPlugin() {
-  return {
-    name: "add-extensions",
-    apply: "build",
-    enforce: "post",
-    generateBundle(_options, bundle) {
-      for (const [, file] of Object.entries(bundle)) {
-        if (file.type === "asset") continue;
+// Only define expressPlugin during development to avoid loading server code during build
+const isDev =
+  process.env.NODE_ENV === "development" || process.argv.includes("--");
 
-        if (file.type === "chunk" && file.code) {
-          // Add .js extension to relative imports that don't already have it
-          file.code = file.code.replace(
-            /from\s+(["'])(\.[^"']+?)\1/g,
-            (match, quote, importPath) => {
-              // Only add .js if it's a relative path and doesn't already have an extension
-              if (
-                (importPath.startsWith("./") || importPath.startsWith("../"))
-                && !importPath.endsWith(".js")
-                && !importPath.includes(".")
-              ) {
-                return `from ${quote}${importPath}.js${quote}`;
-              }
-              return match;
-            },
-          );
-        }
-      }
+// https://vitejs.dev/config/
+export default defineConfig(({ mode }) => ({
+  server: {
+    host: "::",
+    port: 8080,
+    fs: {
+      allow: ["./", "./client", "./shared"],
+      deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "server/**"],
     },
-  };
-}
-
-// Server build configuration
-export default defineConfig({
-  build: {
-    lib: {
-      entry: path.resolve(__dirname, "server/node-build.ts"),
-      name: "server",
-      fileName: "production",
-      formats: ["es"],
-    },
-    outDir: "dist/server",
-    target: "node22",
-    ssr: true,
-    rollupOptions: {
-      external: [
-        // Node.js built-ins
-        "fs",
-        "path",
-        "url",
-        "http",
-        "https",
-        "os",
-        "crypto",
-        "stream",
-        "util",
-        "events",
-        "buffer",
-        "querystring",
-        "child_process",
-        // External dependencies that should not be bundled
-        "express",
-        "cors",
-      ],
-      output: {
-        format: "es",
-        entryFileNames: "[name].mjs",
-      },
-      plugins: [addExtensionsPlugin()],
-    },
-    minify: false, // Keep readable for debugging
-    sourcemap: true,
   },
+  build: {
+    outDir: "dist/spa",
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "vendor-ui": [
+            "@radix-ui/react-accordion",
+            "@radix-ui/react-alert-dialog",
+            "@radix-ui/react-dialog",
+            "@radix-ui/react-dropdown-menu",
+            "@radix-ui/react-hover-card",
+            "@radix-ui/react-popover",
+            "@radix-ui/react-select",
+            "@radix-ui/react-tabs",
+            "@radix-ui/react-toast",
+          ],
+          "vendor-animation": ["framer-motion"],
+          "vendor-charts": ["recharts"],
+          "vendor-utils": ["date-fns", "lucide-react", "clsx"],
+          "vendor-forms": ["react-hook-form", "@hookform/resolvers", "zod"],
+        },
+      },
+    },
+  },
+  plugins: [expressPlugin(), react()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./client"),
       "@shared": path.resolve(__dirname, "./shared"),
     },
   },
-  define: {
-    "process.env.NODE_ENV": '"production"',
-  },
-});
+}));
+
+function expressPlugin(): Plugin {
+  return {
+    name: "express-plugin",
+    apply: "serve", // Only apply during development (serve mode)
+    async configureServer(server) {
+      // Dynamically import to avoid loading server dependencies during build
+      const { createServer } = await import("./server/index.js");
+      const app = await createServer();
+
+      // Add Express app as middleware to Vite dev server
+      server.middlewares.use(app);
+    },
+  };
+}

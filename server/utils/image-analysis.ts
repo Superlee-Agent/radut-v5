@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import { type ImageAnalysisFlags } from "../../shared/image-analysis.js";
+import { type ImageAnalysisFlags } from "../../shared/image-analysis";
 
 const API_KEY = process.env.OPENAI_API_KEY;
 

@@ -2,17 +2,17 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import multer from "multer";
-import { handleUpload } from "./routes/upload.js";
-import { handleIpfsUpload, handleIpfsUploadJson } from "./routes/ipfs.js";
-import { handleDescribe } from "./routes/describe.js";
-import { handleCheckIpAssets } from "./routes/check-ip-assets.js";
-import { handleGetAssetById } from "./routes/get-asset-by-id.js";
-import { handleSearchIpAssets } from "./routes/search-ip-assets.js";
-import { handleSearchByOwner } from "./routes/search-by-owner.js";
-import { handleParseSearchIntent } from "./routes/parse-search-intent.js";
-import { handleGetSuggestions } from "./routes/get-suggestions.js";
-import { handleResolveIpName } from "./routes/resolve-ip-name.js";
-import { handleResolveOwnerDomain } from "./routes/resolve-owner-domain.js";
+import { handleUpload } from "./routes/upload.ts";
+import { handleIpfsUpload, handleIpfsUploadJson } from "./routes/ipfs.ts";
+import { handleDescribe } from "./routes/describe.ts";
+import { handleCheckIpAssets } from "./routes/check-ip-assets.ts";
+import { handleGetAssetById } from "./routes/get-asset-by-id.ts";
+import { handleSearchIpAssets } from "./routes/search-ip-assets.ts";
+import { handleSearchByOwner } from "./routes/search-by-owner.ts";
+import { handleParseSearchIntent } from "./routes/parse-search-intent.ts";
+import { handleGetSuggestions } from "./routes/get-suggestions.ts";
+import { handleResolveIpName } from "./routes/resolve-ip-name.ts";
+import { handleResolveOwnerDomain } from "./routes/resolve-owner-domain.ts";
 import {
   handleAddRemixHash,
   handleCheckRemixHash,
@@ -20,13 +20,13 @@ import {
   handleClearRemixHashes,
   handleGetRemixHashesFull,
   handleDeleteRemixHash,
-} from "./routes/remix-hash-whitelist.js";
+} from "./routes/remix-hash-whitelist.ts";
 import {
   handleGetWalletCreations,
   handleAddWalletCreation,
   handleDeleteWalletCreation,
   handleUpdateWalletCreation,
-} from "./routes/wallet-creations.js";
+} from "./routes/wallet-creations.ts";
 // Sharp-dependent routes are lazy-loaded to avoid loading sharp during build
 
 async function fetchParentIpDetails(
@@ -80,26 +80,25 @@ async function fetchParentIpDetails(
 }
 
 export async function createServer() {
-
   const app = express();
 
   const { handleCheckImageSimilarity } = await import(
-    "./routes/check-image-similarity.js"
+    "./routes/check-image-similarity.ts"
   );
   const { handleVisionImageDetection } = await import(
-    "./routes/vision-image-detection.js"
+    "./routes/vision-image-detection.ts"
   );
   const { handleAnalyzeImageVision } = await import(
-    "./routes/analyze-image-vision.js"
+    "./routes/analyze-image-vision.ts"
   );
   const { handleCaptureAssetVision } = await import(
-    "./routes/capture-asset-vision.js"
+    "./routes/capture-asset-vision.ts"
   );
   const {
     unifiedGenerateImage,
     unifiedEditImage,
     unifiedGenerateImageWithWatermark,
-  } = await import("./routes/unified-generate.js");
+  } = await import("./routes/unified-generate.ts");
 
   // Setup multer for image upload handling in watermark verification
   const upload = multer({

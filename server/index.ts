@@ -80,7 +80,6 @@ async function fetchParentIpDetails(
 }
 
 export async function createServer() {
-
   const app = express();
 
   const { handleCheckImageSimilarity } = await import(

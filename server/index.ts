@@ -84,22 +84,22 @@ export async function createServer() {
   const app = express();
 
   const { handleCheckImageSimilarity } = await import(
-    "./routes/check-image-similarity.js"
+    "./routes/check-image-similarity.ts"
   );
   const { handleVisionImageDetection } = await import(
-    "./routes/vision-image-detection.js"
+    "./routes/vision-image-detection.ts"
   );
   const { handleAnalyzeImageVision } = await import(
-    "./routes/analyze-image-vision.js"
+    "./routes/analyze-image-vision.ts"
   );
   const { handleCaptureAssetVision } = await import(
-    "./routes/capture-asset-vision.js"
+    "./routes/capture-asset-vision.ts"
   );
   const {
     unifiedGenerateImage,
     unifiedEditImage,
     unifiedGenerateImageWithWatermark,
-  } = await import("./routes/unified-generate.js");
+  } = await import("./routes/unified-generate.ts");
 
   // Setup multer for image upload handling in watermark verification
   const upload = multer({
